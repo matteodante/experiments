@@ -1,0 +1,24 @@
+# Python virtual environments & caches
+.venv/
+__pycache__/
+*.pyc
+data/
+**/data/
+
+# Compiled binaries & build outputs
+**/target/
+**/build/
+*.exe
+*.obj
+*.o
+*.pdb
+
+# Intermediate raw animation buffers (final PNG/GIF kept)
+*.raw
+
+# Logs, temporary files & OS / editor noise
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+*.swp

@@ -1,0 +1,109 @@
+#version 460
+#extension GL_EXT_ray_query : require
+
+// ============================================================================
+// RT-POLYTOPE: Pure Hardware RT-Core ML Inference Shader
+//
+// ZERO Tensor Core operations.
+// ZERO decision-tree comparisons, dot products, or neural math on GPU ALUs.
+// Every trained oblique decision tree is compiled into a watertight 3D crystal
+// of opaque triangles in the hardware BVH (TLAS).
+//
+// For each (sample, tree), we fire 1 hardware ray from:
+//     origin = tree_offset + (x_a, x_b, x_c)
+// in fixed irrational direction RAY_DIR. Hardware BVH traversal + triangle
+// intersection finds the closest exit wall (primIdx, isFrontFace):
+//     leaf = isFrontFace ? wall_cells[primIdx].x : wall_cells[primIdx].y
+// ============================================================================
+
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+struct TreeMeta {
+    uvec4 feats;   // (feat_a, feat_b, feat_c, root_node)
+    vec4  offset;  // (ox, oy, oz, scale)
+};
+
+layout(set = 0, binding = 0) uniform accelerationStructureEXT tlas;
+layout(set = 0, binding = 1) readonly buffer WallCells  { ivec2 wall_cells[]; };
+layout(set = 0, binding = 2) readonly buffer LeafLogits { float leaf_logits[]; };
+layout(set = 0, binding = 3) readonly buffer TreeMetas  { TreeMeta trees[]; };
+layout(set = 0, binding = 4) readonly buffer TestX      { float test_X[]; };
+layout(set = 0, binding = 5) readonly buffer BaseLogits { float base_logits[]; };
+layout(set = 0, binding = 6) writeonly buffer OutPreds  { uint out_preds[]; };
+layout(set = 0, binding = 7) writeonly buffer OutLeaves { uint out_leaves[]; };
+
+layout(push_constant) uniform Push {
+    uint batch_size;
+    uint num_trees;
+    uint num_features;
+    uint num_classes;
+    uint record_leaves;
+    uint test_mod;
+} pc;
+
+const vec3 RAY_DIR = vec3(0.3713906763541037, 0.5570860145311556, 0.7427813527082074);
+const int MAX_CLASSES = 16;
+
+void main() {
+    uint sid = gl_GlobalInvocationID.x;
+    if (sid >= pc.batch_size) return;
+
+    uint sample_idx = sid % pc.test_mod;
+    uint base_x = sample_idx * pc.num_features;
+    uint C = pc.num_classes;
+
+    float acc[MAX_CLASSES];
+    for (uint c = 0u; c < C; ++c) {
+        acc[c] = base_logits[c];
+    }
+
+    // Tree-major loop: all 32 warp lanes traverse the SAME crystal cube in lockstep -> high BVH cache coherence
+    for (uint t = 0u; t < pc.num_trees; ++t) {
+        TreeMeta tm = trees[t];
+        vec3 origin = tm.offset.xyz + vec3(
+            test_X[base_x + tm.feats.x],
+            test_X[base_x + tm.feats.y],
+            test_X[base_x + tm.feats.z]
+        );
+
+        rayQueryEXT rq;
+        rayQueryInitializeEXT(
+            rq,
+            tlas,
+            gl_RayFlagsOpaqueEXT,
+            0xFF,
+            origin,
+            0.0,
+            RAY_DIR,
+            4.0
+        );
+        while (rayQueryProceedEXT(rq)) {}
+
+        int leaf = 0;
+        if (rayQueryGetIntersectionTypeEXT(rq, true) == gl_RayQueryCommittedIntersectionTriangleEXT) {
+            int prim = rayQueryGetIntersectionPrimitiveIndexEXT(rq, true);
+            bool front = rayQueryGetIntersectionFrontFaceEXT(rq, true);
+            ivec2 cells = wall_cells[prim];
+            leaf = front ? cells.x : cells.y;
+        }
+
+        if (pc.record_leaves != 0u) {
+            out_leaves[sid * pc.num_trees + t] = uint(leaf);
+        }
+
+        uint lbase = uint(leaf) * C;
+        for (uint c = 0u; c < C; ++c) {
+            acc[c] += leaf_logits[lbase + c];
+        }
+    }
+
+    uint best_c = 0u;
+    float best_v = acc[0];
+    for (uint c = 1u; c < C; ++c) {
+        if (acc[c] > best_v) {
+            best_v = acc[c];
+            best_c = c;
+        }
+    }
+    out_preds[sid] = best_c;
+}

@@ -1,0 +1,85 @@
+#version 460
+
+// ============================================================================
+// BASELINE 2: Honest Direct Oblique Decision Tree Evaluator on GPU ALU
+//
+// Evaluates the EXACT same oblique decision trees directly via standard
+// dot(w, x) + b <= 0 branching in FP32 GPU compute shaders (no ray tracing).
+// Included as an anti-strawman baseline so every performance claim is honest.
+// ============================================================================
+
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+struct TreeMeta {
+    uvec4 feats;   // (feat_a, feat_b, feat_c, root_node)
+    vec4  offset;
+};
+
+struct GpuNode {
+    vec4  wb;       // xyz = w, w = b
+    ivec4 children; // x = left, y = right (< 0 encodes ~leaf_id)
+};
+
+layout(set = 0, binding = 0) readonly buffer Nodes      { GpuNode nodes[]; };
+layout(set = 0, binding = 1) readonly buffer LeafLogits { float leaf_logits[]; };
+layout(set = 0, binding = 2) readonly buffer TreeMetas  { TreeMeta trees[]; };
+layout(set = 0, binding = 3) readonly buffer TestX      { float test_X[]; };
+layout(set = 0, binding = 4) readonly buffer BaseLogits { float base_logits[]; };
+layout(set = 0, binding = 5) writeonly buffer OutPreds  { uint out_preds[]; };
+
+layout(push_constant) uniform Push {
+    uint batch_size;
+    uint num_trees;
+    uint num_features;
+    uint num_classes;
+    uint record_leaves;
+    uint test_mod;
+} pc;
+
+const int MAX_CLASSES = 16;
+
+void main() {
+    uint sid = gl_GlobalInvocationID.x;
+    if (sid >= pc.batch_size) return;
+
+    uint sample_idx = sid % pc.test_mod;
+    uint base_x = sample_idx * pc.num_features;
+    uint C = pc.num_classes;
+
+    float acc[MAX_CLASSES];
+    for (uint c = 0u; c < C; ++c) {
+        acc[c] = base_logits[c];
+    }
+
+    for (uint t = 0u; t < pc.num_trees; ++t) {
+        TreeMeta tm = trees[t];
+        vec3 x3 = vec3(
+            test_X[base_x + tm.feats.x],
+            test_X[base_x + tm.feats.y],
+            test_X[base_x + tm.feats.z]
+        );
+
+        int node = int(tm.feats.w);
+        while (node >= 0) {
+            GpuNode nd = nodes[node];
+            float d = dot(nd.wb.xyz, x3) + nd.wb.w;
+            node = (d <= 0.0) ? nd.children.x : nd.children.y;
+        }
+        int leaf = ~node;
+
+        uint lbase = uint(leaf) * C;
+        for (uint c = 0u; c < C; ++c) {
+            acc[c] += leaf_logits[lbase + c];
+        }
+    }
+
+    uint best_c = 0u;
+    float best_v = acc[0];
+    for (uint c = 1u; c < C; ++c) {
+        if (acc[c] > best_v) {
+            best_v = acc[c];
+            best_c = c;
+        }
+    }
+    out_preds[sid] = best_c;
+}

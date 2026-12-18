@@ -1,0 +1,23 @@
+{
+  "cpu": "AMD Ryzen 7 9800X3D",
+  "threads": 16,
+  "n_train": 120000,
+  "n_test_zeroday": 30000,
+  "n_live_openphish": 284,
+  "encoder_ns": 120.58,
+  "models": [
+    {"name": "Classical Bloom (128KB)", "zd_acc": 50.003, "zd_recall": 0.040, "zd_fpr": 0.033, "live_recall": 0.352, "size_kb": 128.00, "jit_ms": 0.0000, "lat_e2e_us": 0.0195, "lat_inf_us": 0.0195, "mps_16t": 1106.821, "jit_match": 100.000},
+    {"name": "AVX-512 LogReg (Linear)", "zd_acc": 81.890, "zd_recall": 72.747, "zd_fpr": 8.967, "live_recall": 89.789, "size_kb": 2.50, "jit_ms": 0.0000, "lat_e2e_us": 0.1500, "lat_inf_us": 0.0238, "mps_16t": 515.228, "jit_match": 100.000},
+    {"name": "Compiled C GBDT (64xD6)", "zd_acc": 83.040, "zd_recall": 72.547, "zd_fpr": 6.467, "live_recall": 89.437, "size_kb": 47.76, "jit_ms": 0.0000, "lat_e2e_us": 0.5414, "lat_inf_us": 0.4424, "mps_16t": 22.388, "jit_match": 100.000},
+    {"name": "FP32 AVX-512 MLP (H=128)", "zd_acc": 83.080, "zd_recall": 74.027, "zd_fpr": 7.867, "live_recall": 89.789, "size_kb": 320.00, "jit_ms": 0.0000, "lat_e2e_us": 0.5829, "lat_inf_us": 0.4626, "mps_16t": 4.947, "jit_match": 100.000},
+    {"name": "Zen5 LUT-4 VPSHUFB (8KB)", "zd_acc": 81.487, "zd_recall": 67.287, "zd_fpr": 4.313, "live_recall": 86.972, "size_kb": 8.00, "jit_ms": 0.0000, "lat_e2e_us": 0.4413, "lat_inf_us": 0.3133, "mps_16t": 2806.498, "jit_match": 100.000},
+    {"name": "Zen5 LUT-6 VPERMB JIT", "zd_acc": 81.243, "zd_recall": 75.213, "zd_fpr": 12.727, "live_recall": 89.789, "size_kb": 44.65, "jit_ms": 0.0239, "lat_e2e_us": 0.6198, "lat_inf_us": 0.4918, "mps_16t": 1702.064, "jit_match": 100.000},
+    {"name": "Zen5 LUT-3 VPTERNLOGD JIT", "zd_acc": 82.263, "zd_recall": 70.340, "zd_fpr": 5.813, "live_recall": 88.732, "size_kb": 117.86, "jit_ms": 0.0611, "lat_e2e_us": 1.8726, "lat_inf_us": 1.7413, "mps_16t": 1145.593, "jit_match": 100.000}
+  ],
+  "dudect": {
+    "samples": [20000, 50000, 100000, 200000, 350000, 500000],
+    "gbdt_t": [2.644, 71.632, 163.251, 284.334, 430.905, 525.637],
+    "lut4_t": [1.071, 0.552, 1.359, 0.827, 0.303, 1.095],
+    "lut3_t": [1.297, 0.070, 0.869, 0.330, 0.920, 1.847]
+  }
+}

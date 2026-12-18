@@ -1,0 +1,14 @@
+{
+  "dataset": "covertype",
+  "cpu": "AMD Ryzen 7 9800X3D",
+  "threads": 16,
+  "models": [
+    {"name": "LUT-3 Scalar C (u64)", "acc": 75.875, "jit_match": 100.000, "jit_ms": 0.000, "size_kb": 146.54, "lat_b1_us": 3.770, "mps_1t": 7.901, "mps_mt": 67.328},
+    {"name": "LUT-3 VPTERNLOGD JIT", "acc": 75.875, "jit_match": 100.000, "jit_ms": 0.066, "size_kb": 146.54, "lat_b1_us": 3.770, "mps_1t": 174.751, "mps_mt": 1130.145},
+    {"name": "LUT-4 VPSHUFB (i8)", "acc": 73.915, "jit_match": 100.000, "jit_ms": 0.000, "size_kb": 56.00, "lat_b1_us": 1.245, "mps_1t": 23.005, "mps_mt": 213.244},
+    {"name": "DWN LUT-6 Binary JIT", "acc": 73.880, "jit_match": 100.000, "jit_ms": 0.071, "size_kb": 100.63, "lat_b1_us": 1.463, "mps_1t": 71.983, "mps_mt": 643.715},
+    {"name": "GFNI + LUT-6 VPERMB JIT", "acc": 74.465, "jit_match": 100.000, "jit_ms": 0.160, "size_kb": 516.39, "lat_b1_us": 3.835, "mps_1t": 16.343, "mps_mt": 171.204},
+    {"name": "GFNI + LUT-7 VPERMI2B JIT", "acc": 75.720, "jit_match": 100.000, "jit_ms": 0.217, "size_kb": 801.81, "lat_b1_us": 4.281, "mps_1t": 12.500, "mps_mt": 109.179},
+    {"name": "FP32 AVX-512 MLP (H=256)", "acc": 76.710, "jit_match": 100.000, "jit_ms": 0.000, "size_kb": 61.00, "lat_b1_us": 0.806, "mps_1t": 5.564, "mps_mt": 52.305}
+  ]
+}

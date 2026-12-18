@@ -1,0 +1,5 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "measurement": "64x batch=1 Vulkan RT inference dispatches wall-clock (1.51 ms / 64 = 23.59 us/sample, excluding PCIe input upload)",
+  "gpu_b1_us": 23.59
+}

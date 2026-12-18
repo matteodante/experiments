@@ -1,0 +1,62 @@
+; Zen5-FPGA Raw x86-64 AVX-512 VPTERNLOGD JIT Disassembly
+; Learned by gradient descent: 512/512 (100.00%) exact Conway's Game of Life
+; Active gates: 28 | Updates 512 cells per execution | ZERO floats, ZERO weights!
+
+  ; gate  0: w[ 9] = LUT3(w[ 0], w[ 1], w[ 2], 0x17)  | bytes: 62 23 75 40 25 CA 17
+  vpternlogd zmm25, zmm17, zmm18, 0x17
+  ; gate  1: w[10] = LUT3(w[ 0], w[ 1], w[ 2], 0x69)  | bytes: 62 23 75 40 25 D2 69
+  vpternlogd zmm26, zmm17, zmm18, 0x69
+  ; gate  2: w[11] = LUT3(w[ 0], w[ 1], w[ 2], 0x7E)  | bytes: 62 23 75 40 25 DA 7E
+  vpternlogd zmm27, zmm17, zmm18, 0x7E
+  ; gate  3: w[12] = LUT3(w[ 3], w[ 5], w[ 6], 0x17)  | bytes: 62 23 55 40 25 E6 17
+  vpternlogd zmm28, zmm21, zmm22, 0x17
+  ; gate  4: w[13] = LUT3(w[ 3], w[ 5], w[ 6], 0x69)  | bytes: 62 23 55 40 25 EE 69
+  vpternlogd zmm29, zmm21, zmm22, 0x69
+  ; gate  5: w[14] = LUT3(w[ 3], w[ 5], w[ 6], 0x7E)  | bytes: 62 23 55 40 25 F6 7E
+  vpternlogd zmm30, zmm21, zmm22, 0x7E
+  ; gate  6: w[15] = LUT3(w[ 7], w[ 8], w[ 4], 0x2B)  | bytes: 62 23 3D 40 25 FC 2B
+  vpternlogd zmm31, zmm24, zmm20, 0x2B
+  ; gate  7: w[16] = LUT3(w[ 7], w[ 8], w[ 4], 0xFC)  | bytes: 62 B3 3D 40 25 C4 FC
+  vpternlogd zmm0, zmm24, zmm20, 0xFC
+  ; gate  8: w[17] = LUT3(w[ 7], w[ 8], w[ 4], 0xE8)  | bytes: 62 B3 3D 40 25 C4 E8
+  vpternlogd zmm0, zmm24, zmm20, 0xE8
+  ; gate  9: w[18] = LUT3(w[ 9], w[12], w[15], 0x17)  | bytes: 62 93 1D 40 25 C7 17
+  vpternlogd zmm0, zmm28, zmm31, 0x17
+  ; gate 10: w[19] = LUT3(w[ 9], w[12], w[15], 0x7D)  | bytes: 62 93 1D 40 25 C7 7D
+  vpternlogd zmm0, zmm28, zmm31, 0x7D
+  ; gate 11: w[20] = LUT3(w[ 9], w[12], w[15], 0xBF)  | bytes: 62 93 1D 40 25 C7 BF
+  vpternlogd zmm0, zmm28, zmm31, 0xBF
+  ; gate 12: w[21] = LUT3(w[10], w[13], w[16], 0x80)  | bytes: 62 F3 15 40 25 42 07 80
+  vpternlogd zmm0, zmm29, [rdx+448], 0x80
+  ; gate 13: w[22] = LUT3(w[10], w[13], w[16], 0x2B)  | bytes: 62 F3 15 40 25 42 07 2B
+  vpternlogd zmm0, zmm29, [rdx+448], 0x2B
+  ; gate 14: w[23] = LUT3(w[10], w[13], w[16], 0x6B)  | bytes: 62 F3 15 40 25 42 07 6B
+  vpternlogd zmm0, zmm29, [rdx+448], 0x6B
+  ; gate 15: w[24] = LUT3(w[11], w[14], w[17], 0xE9)  | bytes: 62 F3 0D 40 25 42 08 E9
+  vpternlogd zmm0, zmm30, [rdx+512], 0xE9
+  ; gate 16: w[25] = LUT3(w[11], w[14], w[17], 0x96)  | bytes: 62 F3 0D 40 25 42 08 96
+  vpternlogd zmm0, zmm30, [rdx+512], 0x96
+  ; gate 17: w[26] = LUT3(w[ 9], w[13], w[17], 0x1F)  | bytes: 62 F3 15 40 25 42 08 1F
+  vpternlogd zmm0, zmm29, [rdx+512], 0x1F
+  ; gate 18: w[27] = LUT3(w[19], w[21], w[22], 0x3F)  | bytes: 62 F3 75 48 25 42 0D 3F
+  vpternlogd zmm0, zmm1, [rdx+832], 0x3F
+  ; gate 19: w[28] = LUT3(w[19], w[21], w[22], 0xDA)  | bytes: 62 F3 75 48 25 42 0D DA
+  vpternlogd zmm0, zmm1, [rdx+832], 0xDA
+  ; gate 20: w[29] = LUT3(w[18], w[24], w[ 4], 0xE5)  | bytes: 62 B3 75 48 25 C4 E5
+  vpternlogd zmm0, zmm1, zmm20, 0xE5
+  ; gate 21: w[30] = LUT3(w[18], w[19], w[21], 0x85)  | bytes: 62 F3 75 48 25 42 0C 85
+  vpternlogd zmm0, zmm1, [rdx+768], 0x85
+  ; gate 22: w[31] = LUT3(w[20], w[23], w[25], 0xEA)  | bytes: 62 F3 75 48 25 42 10 EA
+  vpternlogd zmm0, zmm1, [rdx+1024], 0xEA
+  ; gate 23: w[32] = LUT3(w[22], w[24], w[26], 0x20)  | bytes: 62 F3 75 48 25 42 11 20
+  vpternlogd zmm0, zmm1, [rdx+1088], 0x20
+  ; gate 24: w[33] = LUT3(w[27], w[28], w[29], 0x4C)  | bytes: 62 F3 75 48 25 42 14 4C
+  vpternlogd zmm0, zmm1, [rdx+1280], 0x4C
+  ; gate 25: w[34] = LUT3(w[27], w[30], w[31], 0xBF)  | bytes: 62 F3 75 48 25 42 16 BF
+  vpternlogd zmm0, zmm1, [rdx+1408], 0xBF
+  ; gate 26: w[35] = LUT3(w[28], w[29], w[32], 0x10)  | bytes: 62 F3 75 48 25 42 17 10
+  vpternlogd zmm0, zmm1, [rdx+1472], 0x10
+  ; gate 27: w[36] = LUT3(w[33], w[34], w[35], 0xB3)  | bytes: 62 F3 75 48 25 42 1A B3
+  vpternlogd zmm0, zmm1, [rdx+1664], 0xB3
+
+; Total executable machine code size: 689 bytes (compiled in 0.254 ms, ZERO gcc!)

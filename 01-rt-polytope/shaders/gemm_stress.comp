@@ -1,0 +1,35 @@
+#version 460
+
+// ============================================================================
+// Compute-Bound FP32 FMA Stress Kernel (for Honest Co-Execution Testing)
+// Runs concurrently on a separate Vulkan queue / stream alongside rt_infer.comp
+// to measure real SM / L1TEX / TTU overlap and contention on RTX 5070 Ti.
+// ============================================================================
+
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0) buffer OutBuf { vec4 out_data[]; };
+
+layout(push_constant) uniform Push {
+    uint num_elems;
+    uint iters;
+} pc;
+
+void main() {
+    uint gid = gl_GlobalInvocationID.x;
+    if (gid >= pc.num_elems) return;
+
+    vec4 a = vec4(1.0001, 0.9997, 1.0003, 0.9999) + float(gid & 255u) * 1e-4;
+    vec4 b = vec4(0.9998, 1.0002, 0.9996, 1.0001);
+    vec4 c = vec4(0.1, 0.2, 0.3, 0.4);
+    vec4 d = vec4(0.5, 0.6, 0.7, 0.8);
+
+    for (uint i = 0u; i < pc.iters; ++i) {
+        a = fma(a, b, c);
+        b = fma(b, a, d);
+        c = fma(c, d, a);
+        d = fma(d, c, b);
+    }
+
+    out_data[gid] = a + b + c + d;
+}

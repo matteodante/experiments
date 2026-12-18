@@ -1,0 +1,103 @@
+{
+  "cpu": "AMD Ryzen 7 9800X3D",
+  "threads": 16,
+  "creditcard": {
+    "n_test": 56960, "n_features": 29,
+    "xgb_c_d6": {"b1_us": 3.5479, "mps_1t": 0.278, "mps_16t": 2.753},
+    "depths": [
+      {
+        "depth": 4, "n_trees": 256, "leaves_i8_kb": 16.00, "leaves_fp64_kb": 32.00,
+        "jit_b64_ms": 0.0573, "jit_u8_ms": 0.0266, "jit_b1_ms": 0.0184, "code_u8_kb": 35.54, "code_b1_kb": 5.70,
+        "max_py_err": 0.000e+00, "b1_b64_diff": 0.000e+00, "u8_fp32_diff": 0.000e+00,
+        "fp64_auc": 0.975293, "fp64_pr_auc": 0.868900, "fp64_rec01": 0.877551, "fp64_acc": 0.999596,
+        "catjit_auc": 0.975226, "catjit_pr_auc": 0.869093, "catjit_rec01": 0.877551, "catjit_acc": 0.999596,
+        "cb_c_b1_us": 0.4298, "cb_c_1t": 2.374, "cb_c_16t": 16.906,
+        "cb_gather_1t": 46.992, "cb_gather_16t": 375.450,
+        "catjit_b1_us": 0.0674, "catjit_rm_1t": 54.202, "catjit_rm_16t": 472.669,
+        "catjit_soa_1t": 90.503, "catjit_soa_16t": 773.444,
+        "catjit_u8_1t": 141.875, "catjit_u8_16t": 1605.194
+      },
+      {
+        "depth": 6, "n_trees": 256, "leaves_i8_kb": 16.00, "leaves_fp64_kb": 128.00,
+        "jit_b64_ms": 0.0672, "jit_u8_ms": 0.0273, "jit_b1_ms": 0.0127, "code_u8_kb": 45.99, "code_b1_kb": 10.64,
+        "max_py_err": 0.000e+00, "b1_b64_diff": 0.000e+00, "u8_fp32_diff": 0.000e+00,
+        "fp64_auc": 0.980808, "fp64_pr_auc": 0.881507, "fp64_rec01": 0.887755, "fp64_acc": 0.999614,
+        "catjit_auc": 0.980894, "catjit_pr_auc": 0.881518, "catjit_rec01": 0.887755, "catjit_acc": 0.999614,
+        "cb_c_b1_us": 0.5823, "cb_c_1t": 1.704, "cb_c_16t": 11.161,
+        "cb_gather_1t": 37.411, "cb_gather_16t": 236.326,
+        "catjit_b1_us": 0.1173, "catjit_rm_1t": 38.340, "catjit_rm_16t": 212.877,
+        "catjit_soa_1t": 52.952, "catjit_soa_16t": 433.228,
+        "catjit_u8_1t": 112.132, "catjit_u8_16t": 919.215,
+        "dudect": {
+          "samples": [20000, 50000, 100000, 200000, 350000, 500000],
+          "xgb_hot": [4.316, 7.888, 7.414, 13.537, 20.742, 26.093],
+          "cb_hot": [2.147, 5.407, 9.138, 14.817, 16.890, 20.909],
+          "catjit_hot": [1.079, 0.203, 0.170, 0.274, 1.263, 0.558],
+          "cb_cotenant": [23.586, 40.958, 55.920, 79.177, 104.358, 123.994],
+          "catjit_cotenant": [0.986, 1.299, 0.477, 0.502, 0.293, 0.977]
+        }
+      },
+      {
+        "depth": 7, "n_trees": 256, "leaves_i8_kb": 32.00, "leaves_fp64_kb": 256.00,
+        "jit_b64_ms": 0.0823, "jit_u8_ms": 0.0335, "jit_b1_ms": 0.0188, "code_u8_kb": 57.44, "code_b1_kb": 16.67,
+        "max_py_err": 0.000e+00, "b1_b64_diff": 0.000e+00, "u8_fp32_diff": 0.000e+00,
+        "fp64_auc": 0.982069, "fp64_pr_auc": 0.875046, "fp64_rec01": 0.887755, "fp64_acc": 0.999579,
+        "catjit_auc": 0.981995, "catjit_pr_auc": 0.874960, "catjit_rec01": 0.887755, "catjit_acc": 0.999579,
+        "cb_c_b1_us": 0.6774, "cb_c_1t": 1.482, "cb_c_16t": 10.349,
+        "cb_gather_1t": 35.552, "cb_gather_16t": 255.941,
+        "catjit_b1_us": 0.1433, "catjit_rm_1t": 36.311, "catjit_rm_16t": 289.410,
+        "catjit_soa_1t": 47.071, "catjit_soa_16t": 412.111,
+        "catjit_u8_1t": 86.078, "catjit_u8_16t": 868.468
+      },
+      {
+        "depth": 8, "n_trees": 256, "leaves_i8_kb": 64.00, "leaves_fp64_kb": 512.00,
+        "jit_b64_ms": 0.0783, "jit_u8_ms": 0.0403, "jit_b1_ms": 0.0231, "code_u8_kb": 72.95, "code_b1_kb": 28.19,
+        "max_py_err": 0.000e+00, "b1_b64_diff": 0.000e+00, "u8_fp32_diff": 0.000e+00,
+        "fp64_auc": 0.985884, "fp64_pr_auc": 0.883128, "fp64_rec01": 0.887755, "fp64_acc": 0.999596,
+        "catjit_auc": 0.985875, "catjit_pr_auc": 0.883190, "catjit_rec01": 0.887755, "catjit_acc": 0.999596,
+        "cb_c_b1_us": 0.6417, "cb_c_1t": 1.427, "cb_c_16t": 9.818,
+        "cb_gather_1t": 34.189, "cb_gather_16t": 256.535,
+        "catjit_b1_us": 0.3477, "catjit_rm_1t": 25.956, "catjit_rm_16t": 245.807,
+        "catjit_soa_1t": 34.995, "catjit_soa_16t": 293.545,
+        "catjit_u8_1t": 59.008, "catjit_u8_16t": 559.897,
+        "dudect": {
+          "samples": [20000, 50000, 100000, 200000, 350000, 500000],
+          "cb_hot": [5.283, 7.975, 11.435, 12.653, 12.448, 15.560],
+          "catjit_hot": [0.472, 0.647, 0.737, 0.679, 0.144, 0.243],
+          "cb_cotenant": [89.757, 141.953, 201.209, 281.043, 376.987, 452.410],
+          "catjit_cotenant": [1.308, 0.444, 0.399, 0.154, 1.925, 2.685]
+        }
+      }
+    ]
+  },
+  "covtype": {
+    "n_test": 116160, "n_features": 54,
+    "xgb_c_d6": {"b1_us": 2.3670, "mps_1t": 0.417, "mps_16t": 2.712},
+    "depths": [
+      {
+        "depth": 6, "n_trees": 256, "leaves_i8_kb": 16.00, "leaves_fp64_kb": 128.00,
+        "jit_b64_ms": 0.0836, "jit_u8_ms": 0.0303, "jit_b1_ms": 0.0200, "code_u8_kb": 45.84, "code_b1_kb": 13.12,
+        "max_py_err": 0.000e+00, "b1_b64_diff": 0.000e+00, "u8_fp32_diff": 0.000e+00,
+        "fp64_auc": 0.924883, "fp64_pr_auc": 0.917471, "fp64_rec01": 0.155273, "fp64_acc": 0.845196,
+        "catjit_auc": 0.924923, "catjit_pr_auc": 0.917536, "catjit_rec01": 0.155821, "catjit_acc": 0.845282,
+        "cb_c_b1_us": 0.6306, "cb_c_1t": 1.643, "cb_c_16t": 12.549,
+        "cb_gather_1t": 33.186, "cb_gather_16t": 286.526,
+        "catjit_b1_us": 0.1405, "catjit_rm_1t": 32.174, "catjit_rm_16t": 293.698,
+        "catjit_soa_1t": 57.949, "catjit_soa_16t": 562.919,
+        "catjit_u8_1t": 105.989, "catjit_u8_16t": 1038.070
+      },
+      {
+        "depth": 7, "n_trees": 256, "leaves_i8_kb": 32.00, "leaves_fp64_kb": 256.00,
+        "jit_b64_ms": 0.0765, "jit_u8_ms": 0.0345, "jit_b1_ms": 0.0184, "code_u8_kb": 57.31, "code_b1_kb": 19.48,
+        "max_py_err": 0.000e+00, "b1_b64_diff": 0.000e+00, "u8_fp32_diff": 0.000e+00,
+        "fp64_auc": 0.938695, "fp64_pr_auc": 0.933317, "fp64_rec01": 0.187741, "fp64_acc": 0.860511,
+        "catjit_auc": 0.938657, "catjit_pr_auc": 0.933308, "catjit_rec01": 0.187758, "catjit_acc": 0.860356,
+        "cb_c_b1_us": 0.6840, "cb_c_1t": 1.184, "cb_c_16t": 7.963,
+        "cb_gather_1t": 28.649, "cb_gather_16t": 240.013,
+        "catjit_b1_us": 0.1986, "catjit_rm_1t": 26.379, "catjit_rm_16t": 199.579,
+        "catjit_soa_1t": 47.442, "catjit_soa_16t": 409.019,
+        "catjit_u8_1t": 89.286, "catjit_u8_16t": 712.881
+      }
+    ]
+  }
+}

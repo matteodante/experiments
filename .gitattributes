@@ -1,0 +1,13 @@
+# Normalize text line endings across Windows and Linux
+* text=auto eol=lf
+
+*.ps1 text eol=crlf
+
+# Binary assets
+*.png binary
+*.gif binary
+*.jpg binary
+*.glb binary
+*.rtm binary
+*.spv binary
+*.bin binary

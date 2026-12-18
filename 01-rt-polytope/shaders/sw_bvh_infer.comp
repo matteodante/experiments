@@ -1,0 +1,146 @@
+#version 460
+
+// ============================================================================
+// BASELINE 1: Software BVH Ray Tracing on Pure GPU ALU (Exact Same Mesh & Rays)
+//
+// Executes the EXACT same algorithm and rays as rt_infer.comp, but performs
+// BVH AABB slab tests + Moller-Trumbore ray-triangle intersections in software
+// on FP32 CUDA/ALU cores instead of hardware RT Cores (TTU).
+// ============================================================================
+
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+struct TreeMeta {
+    uvec4 feats;
+    vec4  offset;
+};
+
+struct SwBvhNode {
+    vec4 bmin; // xyz = min, w = floatBitsToInt(left_or_first_tri)
+    vec4 bmax; // xyz = max, w = floatBitsToInt(tri_count: 0 => internal node)
+};
+
+struct SwTri {
+    vec4 v0;     // xyz = v0, w = uintBitsToFloat(orig_prim_id)
+    vec4 e1;     // xyz = v1 - v0
+    vec4 e2;     // xyz = v2 - v0
+};
+
+layout(set = 0, binding = 0) readonly buffer SwNodes    { SwBvhNode bvh_nodes[]; };
+layout(set = 0, binding = 1) readonly buffer SwTris     { SwTri bvh_tris[]; };
+layout(set = 0, binding = 2) readonly buffer WallCells  { ivec2 wall_cells[]; };
+layout(set = 0, binding = 3) readonly buffer LeafLogits { float leaf_logits[]; };
+layout(set = 0, binding = 4) readonly buffer TreeMetas  { TreeMeta trees[]; };
+layout(set = 0, binding = 5) readonly buffer TestX      { float test_X[]; };
+layout(set = 0, binding = 6) readonly buffer BaseLogits { float base_logits[]; };
+layout(set = 0, binding = 7) writeonly buffer OutPreds  { uint out_preds[]; };
+
+layout(push_constant) uniform Push {
+    uint batch_size;
+    uint num_trees;
+    uint num_features;
+    uint num_classes;
+    uint record_leaves;
+    uint test_mod;
+} pc;
+
+const vec3 RAY_DIR = vec3(0.3713906763541037, 0.5570860145311556, 0.7427813527082074);
+const vec3 INV_DIR = 1.0 / RAY_DIR;
+const int MAX_CLASSES = 16;
+
+bool hit_aabb(vec3 bmin, vec3 bmax, vec3 origin, float t_best) {
+    vec3 t0 = (bmin - origin) * INV_DIR;
+    vec3 t1 = (bmax - origin) * INV_DIR;
+    vec3 tmin = min(t0, t1);
+    vec3 tmax = max(t0, t1);
+    float t_enter = max(max(tmin.x, tmin.y), max(tmin.z, 0.0));
+    float t_exit  = min(min(tmax.x, tmax.y), min(tmax.z, t_best));
+    return t_exit >= t_enter;
+}
+
+void main() {
+    uint sid = gl_GlobalInvocationID.x;
+    if (sid >= pc.batch_size) return;
+
+    uint sample_idx = sid % pc.test_mod;
+    uint base_x = sample_idx * pc.num_features;
+    uint C = pc.num_classes;
+
+    float acc[MAX_CLASSES];
+    for (uint c = 0u; c < C; ++c) {
+        acc[c] = base_logits[c];
+    }
+
+    uint stack[32];
+
+    for (uint t = 0u; t < pc.num_trees; ++t) {
+        TreeMeta tm = trees[t];
+        vec3 origin = tm.offset.xyz + vec3(
+            test_X[base_x + tm.feats.x],
+            test_X[base_x + tm.feats.y],
+            test_X[base_x + tm.feats.z]
+        );
+
+        float best_t = 4.0;
+        int best_prim = -1;
+        bool best_front = false;
+
+        int sp = 0;
+        stack[sp++] = 0u;
+
+        while (sp > 0) {
+            uint ni = stack[--sp];
+            SwBvhNode nd = bvh_nodes[ni];
+            if (!hit_aabb(nd.bmin.xyz, nd.bmax.xyz, origin, best_t)) continue;
+
+            uint count = floatBitsToUint(nd.bmax.w);
+            uint first = floatBitsToUint(nd.bmin.w);
+
+            if (count > 0u) {
+                for (uint i = 0u; i < count; ++i) {
+                    SwTri tri = bvh_tris[first + i];
+                    vec3 h = cross(RAY_DIR, tri.e2.xyz);
+                    float a = dot(tri.e1.xyz, h);
+                    if (abs(a) < 1e-12) continue;
+                    float f = 1.0 / a;
+                    vec3 s = origin - tri.v0.xyz;
+                    float u = f * dot(s, h);
+                    if (u < -1e-6 || u > 1.0 + 1e-6) continue;
+                    vec3 q = cross(s, tri.e1.xyz);
+                    float v = f * dot(RAY_DIR, q);
+                    if (v < -1e-6 || u + v > 1.0 + 1e-6) continue;
+                    float th = f * dot(tri.e2.xyz, q);
+                    if (th >= 0.0 && th < best_t) {
+                        best_t = th;
+                        best_prim = int(floatBitsToUint(tri.v0.w));
+                        best_front = (dot(RAY_DIR, cross(tri.e1.xyz, tri.e2.xyz)) < 0.0);
+                    }
+                }
+            } else {
+                stack[sp++] = first + 1u;
+                stack[sp++] = first;
+            }
+        }
+
+        int leaf = 0;
+        if (best_prim >= 0) {
+            ivec2 cells = wall_cells[best_prim];
+            leaf = best_front ? cells.x : cells.y;
+        }
+
+        uint lbase = uint(leaf) * C;
+        for (uint c = 0u; c < C; ++c) {
+            acc[c] += leaf_logits[lbase + c];
+        }
+    }
+
+    uint best_c = 0u;
+    float best_v = acc[0];
+    for (uint c = 1u; c < C; ++c) {
+        if (acc[c] > best_v) {
+            best_v = acc[c];
+            best_c = c;
+        }
+    }
+    out_preds[sid] = best_c;
+}

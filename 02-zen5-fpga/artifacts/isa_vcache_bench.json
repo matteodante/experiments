@@ -1,0 +1,39 @@
+{
+  "cpu": "AMD Ryzen 7 9800X3D",
+  "threads": 16,
+  "peak_ops": [
+    {"op": "VPTERNLOGD", "gops_1t": 11.673, "gops_mt": 143.581, "tevals_1t": 5.976, "tevals_mt": 73.513},
+    {"op": "VPSHUFB", "gops_1t": 10.398, "gops_mt": 64.652, "tevals_1t": 5.324, "tevals_mt": 33.102},
+    {"op": "VPERMB", "gops_1t": 8.322, "gops_mt": 76.663, "tevals_1t": 4.261, "tevals_mt": 39.251},
+    {"op": "VPERMI2B", "gops_1t": 7.867, "gops_mt": 79.877, "tevals_1t": 4.028, "tevals_mt": 40.897},
+    {"op": "VGF2P8AFFINEQB", "gops_1t": 10.398, "gops_mt": 80.938, "tevals_1t": 42.592, "tevals_mt": 331.522}
+  ],
+  "table_sweep": [
+    {"kb": 16, "gbps_1t": 256.81, "tlut6_1t": 2.055, "gbps_mt": 2568.76, "tlut6_mt": 20.550},
+    {"kb": 32, "gbps_1t": 257.16, "tlut6_1t": 2.057, "gbps_mt": 1579.96, "tlut6_mt": 12.640},
+    {"kb": 64, "gbps_1t": 162.55, "tlut6_1t": 1.300, "gbps_mt": 1260.33, "tlut6_mt": 10.083},
+    {"kb": 256, "gbps_1t": 162.38, "tlut6_1t": 1.299, "gbps_mt": 1320.98, "tlut6_mt": 10.568},
+    {"kb": 1024, "gbps_1t": 160.32, "tlut6_1t": 1.283, "gbps_mt": 1193.31, "tlut6_mt": 9.546},
+    {"kb": 4096, "gbps_1t": 140.04, "tlut6_1t": 1.120, "gbps_mt": 767.11, "tlut6_mt": 6.137},
+    {"kb": 16384, "gbps_1t": 127.38, "tlut6_1t": 1.019, "gbps_mt": 692.38, "tlut6_mt": 5.539},
+    {"kb": 32768, "gbps_1t": 126.80, "tlut6_1t": 1.014, "gbps_mt": 667.89, "tlut6_mt": 5.343},
+    {"kb": 65536, "gbps_1t": 110.76, "tlut6_1t": 0.886, "gbps_mt": 537.16, "tlut6_mt": 4.297},
+    {"kb": 90112, "gbps_1t": 88.54, "tlut6_1t": 0.708, "gbps_mt": 478.15, "tlut6_mt": 3.825},
+    {"kb": 131072, "gbps_1t": 79.80, "tlut6_1t": 0.638, "gbps_mt": 280.94, "tlut6_mt": 2.248},
+    {"kb": 262144, "gbps_1t": 57.59, "tlut6_1t": 0.461, "gbps_mt": 174.10, "tlut6_mt": 1.393}
+  ],
+  "code_sweep": [
+    {"kb": 4, "jit_ms": 0.04, "gips": 14.252, "code_gbps": 102.89, "tgates_s": 7.297},
+    {"kb": 16, "jit_ms": 0.02, "gips": 14.626, "code_gbps": 103.19, "tgates_s": 7.489},
+    {"kb": 32, "jit_ms": 0.01, "gips": 14.596, "code_gbps": 102.57, "tgates_s": 7.473},
+    {"kb": 64, "jit_ms": 0.02, "gips": 11.137, "code_gbps": 78.11, "tgates_s": 5.702},
+    {"kb": 256, "jit_ms": 0.07, "gips": 11.576, "code_gbps": 81.07, "tgates_s": 5.927},
+    {"kb": 1024, "jit_ms": 0.26, "gips": 8.972, "code_gbps": 62.81, "tgates_s": 4.594},
+    {"kb": 4096, "jit_ms": 0.99, "gips": 5.080, "code_gbps": 35.56, "tgates_s": 2.601},
+    {"kb": 16384, "jit_ms": 3.95, "gips": 5.009, "code_gbps": 35.07, "tgates_s": 2.565},
+    {"kb": 32768, "jit_ms": 7.93, "gips": 3.708, "code_gbps": 25.96, "tgates_s": 1.898},
+    {"kb": 65536, "jit_ms": 16.60, "gips": 1.262, "code_gbps": 8.84, "tgates_s": 0.646},
+    {"kb": 90112, "jit_ms": 21.81, "gips": 1.276, "code_gbps": 8.93, "tgates_s": 0.653},
+    {"kb": 131072, "jit_ms": 31.48, "gips": 0.996, "code_gbps": 6.97, "tgates_s": 0.510}
+  ]
+}

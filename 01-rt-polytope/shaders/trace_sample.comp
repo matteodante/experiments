@@ -1,0 +1,74 @@
+#version 460
+#extension GL_EXT_ray_query : require
+
+// Traces ONE sample across all T trees on hardware RT Cores and records
+// the exact hit point, hit distance, pierced triangle primIdx, and class color
+// for live visualization in crystal_viewer.comp.
+
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+struct TreeMeta {
+    uvec4 feats;
+    vec4  offset;
+};
+
+struct ActiveRay {
+    vec4 origin_t;
+    vec4 hit_pos_p;
+    vec4 color_cls;
+};
+
+layout(set = 0, binding = 0) uniform accelerationStructureEXT tlas;
+layout(set = 0, binding = 1) readonly buffer WallCells  { ivec2 wall_cells[]; };
+layout(set = 0, binding = 2) readonly buffer LeafColors { vec4 leaf_colors[]; };
+layout(set = 0, binding = 3) readonly buffer TreeMetas  { TreeMeta trees[]; };
+layout(set = 0, binding = 4) readonly buffer TestX      { float test_X[]; };
+layout(set = 0, binding = 5) writeonly buffer ActiveRays { ActiveRay active_rays[]; };
+layout(set = 0, binding = 6) writeonly buffer HitFlags   { uint hit_flags[]; };
+
+layout(push_constant) uniform Push {
+    uint sample_idx;
+    uint num_trees;
+    uint num_features;
+    uint pad;
+} pc;
+
+const vec3 RAY_DIR = vec3(0.3713906763541037, 0.5570860145311556, 0.7427813527082074);
+
+void main() {
+    uint t = gl_GlobalInvocationID.x;
+    if (t >= pc.num_trees) return;
+
+    uint base_x = pc.sample_idx * pc.num_features;
+    TreeMeta tm = trees[t];
+    vec3 origin = tm.offset.xyz + vec3(
+        test_X[base_x + tm.feats.x],
+        test_X[base_x + tm.feats.y],
+        test_X[base_x + tm.feats.z]
+    );
+
+    rayQueryEXT rq;
+    rayQueryInitializeEXT(rq, tlas, gl_RayFlagsOpaqueEXT, 0xFF, origin, 0.0, RAY_DIR, 4.0);
+    while (rayQueryProceedEXT(rq)) {}
+
+    float thit = 1.0;
+    int prim = 0;
+    int leaf = 0;
+    if (rayQueryGetIntersectionTypeEXT(rq, true) == gl_RayQueryCommittedIntersectionTriangleEXT) {
+        thit = rayQueryGetIntersectionTEXT(rq, true);
+        prim = rayQueryGetIntersectionPrimitiveIndexEXT(rq, true);
+        bool front = rayQueryGetIntersectionFrontFaceEXT(rq, true);
+        ivec2 cells = wall_cells[prim];
+        leaf = front ? cells.x : cells.y;
+        hit_flags[prim] = 1u;
+    }
+
+    vec3 hit_pos = origin + RAY_DIR * thit;
+    vec4 lc = leaf_colors[max(leaf, 0)];
+
+    ActiveRay ar;
+    ar.origin_t  = vec4(origin, thit);
+    ar.hit_pos_p = vec4(hit_pos, uintBitsToFloat(uint(prim)));
+    ar.color_cls = lc;
+    active_rays[t] = ar;
+}
